@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { auth, RecaptchaVerifier, signInWithPhoneNumber } from "../lib/firebase";
+import { supabase } from "../lib/supabaseClient";
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
@@ -74,6 +75,16 @@ export default function Contact() {
     }
   };
 
+  const saveToDatabase = async (data) => {
+  const { error } = await supabase
+    .from("leas") // ya leads agar rename kiya
+    .insert([data]);
+
+  if (error) {
+    console.error("DB Error:", error);
+  }
+};
+
   const handleSendOtp = async () => {
     if (!formData.phone) return alert("Enter phone number");
     setLoading(true);
@@ -119,6 +130,7 @@ export default function Contact() {
 
     try {
       await confirmationResult.confirm(otp);
+      await saveToDatabase(formData);
       
       const payload = new URLSearchParams();
       Object.entries(formData).forEach(([key, value]) => {

@@ -8,6 +8,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { auth, RecaptchaVerifier, signInWithPhoneNumber } from "../lib/firebase";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "../lib/supabaseClient";
 
 export default function PopupSticky({ isOpen, setIsOpen }) {
   const [loading, setLoading] = useState(false);
@@ -69,6 +70,17 @@ export default function PopupSticky({ isOpen, setIsOpen }) {
     }
   };
 
+
+  const saveToDatabase = async (data) => {
+  const { error } = await supabase
+    .from("leas") // ⚠️ same table name
+    .insert([data]);
+
+  if (error) {
+    console.error("DB Error:", error);
+  }
+};
+
   const setupRecaptcha = () => {
     if (!window.recaptchaVerifierPopup) {
       window.recaptchaVerifierPopup = new RecaptchaVerifier(
@@ -104,6 +116,7 @@ export default function PopupSticky({ isOpen, setIsOpen }) {
 
     try {
       await confirmationResult.confirm(otp);
+      await saveToDatabase(formData);
       await sendToWebhook(formData);
       setIsOpen(false);
       navigate("/Info/Thankyou");

@@ -8,6 +8,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { auth, RecaptchaVerifier, signInWithPhoneNumber } from "../lib/firebase";
+import { supabase } from "../lib/supabaseClient";
 
 const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => { 
   const [isVisible, setIsVisible] = useState(false);
@@ -87,6 +88,17 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
     }
   };
 
+
+  const saveToDatabase = async (data) => {
+  const { error } = await supabase
+    .from("leas") // ya leads agar rename kiya
+    .insert([data]);
+
+  if (error) {
+    console.error("DB Error:", error);
+  }
+};
+
   const setupRecaptcha = () => {
     if (!window.recaptchaVerifierSticky) {
       window.recaptchaVerifierSticky = new RecaptchaVerifier(auth, 'recaptcha-sticky-container', {
@@ -119,6 +131,7 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
     setLoading(true);
     try {
       await confirmationResult.confirm(otp);
+      await saveToDatabase(formData);
       await sendToWebhook(formData);
       setSubmitted(true);
       setTimeout(() => navigate("/Info/Thankyou"), 1500);
