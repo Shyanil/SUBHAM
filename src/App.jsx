@@ -18,6 +18,7 @@ import Highlights from "./components/Highlights";
 import Contact from "./components/Contact";
 import PopupSticky from "./components/PopupSticky";
 import StickyContact from "./components/StickyContact";
+import MobileStickyCTA from "./components/MobileStickyCTA";
 import ThankYouSection from "./components/ThankYou"; 
 import ThankyouPage from './Info/Thankyou';
 
@@ -109,6 +110,12 @@ export default function App() {
                     isOpen={isMobileOpen} 
                     setIsOpen={setIsMobileOpen} 
                     hideSticky={hideSticky}
+                  />
+
+                  {/* ✅ PREMIUM MOBILE STICKY CTA */}
+                  <MobileStickyCTA 
+                    onClick={handleContactTrigger} 
+                    isVisible={!isMobileOpen && !hideSticky} 
                   />
                 </div>
               }

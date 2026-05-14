@@ -1,0 +1,14 @@
+# Handle line endings automatically for files detected as text 
+# and truly leave binary files alone
+* text=auto
+
+# Denote all files that are truly text and should be normalized
+*.js text
+*.jsx text
+*.css text
+*.html text
+*.json text
+*.md text
+
+# Specify that these files should always have CRLF endings on checkout 
+# if you want to be strict about Windows, but text=auto is usually enough.
