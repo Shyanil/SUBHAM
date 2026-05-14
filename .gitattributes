@@ -1,6 +1,4 @@
-# Handle line endings automatically for files detected as text 
-# and truly leave binary files alone
-* text=auto
+* text=auto eol=lf
 
 # Denote all files that are truly text and should be normalized
 *.js text

@@ -29,29 +29,37 @@ export default function App() {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  // ✅ VISIBILITY STATE: Controls if StickyContact is allowed to show
   const [hideSticky, setHideSticky] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const walkthroughRef = useRef(null);
 
-  // ✅ SCROLL LISTENER: Hides StickyContact when Walkthrough is reached
+  // ✅ SCROLL LISTENER: Handles Hero visibility and Walkthrough hiding
   useEffect(() => {
-  const handleScroll = () => {
-    if (!walkthroughRef.current) return;
+    const handleScroll = () => {
+      // 1. Check Hero visibility for MobileStickyCTA
+      const hero = document.getElementById("hero");
+      if (hero) {
+        const heroRect = hero.getBoundingClientRect();
+        // If the bottom of the hero is above the viewport (heroRect.bottom <= 0), 
+        // it means we've scrolled past it.
+        setPastHero(heroRect.bottom <= 0);
+      }
 
-    const rect = walkthroughRef.current.getBoundingClientRect();
+      // 2. Check Walkthrough visibility for StickyContact
+      if (!walkthroughRef.current) return;
+      const rect = walkthroughRef.current.getBoundingClientRect();
+      if (rect.top <= 0 && rect.bottom >= 0) {
+        setHideSticky(true);
+      } else {
+        setHideSticky(false);
+      }
+    };
 
-    if (rect.top <= 0 && rect.bottom >= 0) {
-      setHideSticky(true);
-    } else {
-      setHideSticky(false);
-    }
-  };
+    window.addEventListener("scroll", handleScroll);
+    handleScroll(); // Initial check
 
-  window.addEventListener("scroll", handleScroll);
-  handleScroll(); // 👈 IMPORTANT (initial check)
-
-  return () => window.removeEventListener("scroll", handleScroll);
-}, []);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const handleContactTrigger = () => {
     if (window.innerWidth < 1024) {
@@ -115,7 +123,7 @@ export default function App() {
                   {/* ✅ PREMIUM MOBILE STICKY CTA */}
                   <MobileStickyCTA 
                     onClick={handleContactTrigger} 
-                    isVisible={!isMobileOpen && !hideSticky} 
+                    isVisible={!isMobileOpen && !hideSticky && pastHero} 
                   />
                 </div>
               }
