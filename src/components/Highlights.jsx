@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { Shield, Zap, Flame, Award, Play, Pause, History } from "lucide-react";
+import { Shield, Zap, BedSingle, Award, Play, Pause, History } from "lucide-react";
 
 export default function Specifications() {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -16,19 +16,19 @@ export default function Specifications() {
   };
 
   const themeImages = [
-    { src: "/theme_1.png", title: "Kids' Play Area" },
-    { src: "/theme_2.png", title: "Swimming Pool" },
-    { src: "/theme_3.png", title: "Lawn"},
-    { src: "/theme_4.png", title: "Gymnasium" },
-  { src: "/theme_5.png", title: "Indoor Games Room" },
-  { src: "/theme_6.png", title: "Community Hall"},
+    { src: "/theme_1.webp", title: "Kids' Play Area" },
+    { src: "/theme_2.webp", title: "Swimming Pool" },
+    { src: "/theme_3.webp", title: "Lawn"},
+    { src: "/theme_4.webp", title: "Gymnasium" },
+  { src: "/theme_5.webp", title: "Indoor Games Room" },
+  { src: "/theme_6.webp", title: "Community Hall"},
   ];
 
   const technicalData = [
     { category: "Structure", icon: <Shield />, info: "RCC Frame with Earthquake Resistant Structure" },
     { category: "Flooring", icon: <History />, info: "Vitrified tiles for all rooms, drawing, and dining" },
     { category: "Power", icon: <Zap />, info: "24×7 Generator backup for common area & 2KVA Power backup per flat" },
-    { category: "Safety", icon: <Flame />, info: "Equipped with fire alarms & fighting devices" },
+    { category: "Servant Room", icon: <BedSingle />, info: "Dedicated servant room provided for convenience" },
   ];
 
   const nextSlide = useCallback(() => {

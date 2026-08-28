@@ -97,7 +97,7 @@ const Amenities = ({ onOpenPopup }) => {
 
       {/* FIXED: Increased z-index to 30 and adjusted bottom/left for visibility over cards */}
       <div className="absolute left-0 md:-left-12 -bottom-6 md:-bottom-12 w-[140px] md:w-[350px] pointer-events-none z-30 select-none rotate-6">
-        <img src="/profile_1.png" alt="Design Element" className="w-full h-auto drop-shadow-2xl" />
+        <img src="/profile_1.webp" alt="Design Element" className="w-full h-auto drop-shadow-2xl" />
       </div>
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">

@@ -6,7 +6,7 @@ import {
   ChevronDown, User, Mail, Briefcase, MapPin 
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { auth, RecaptchaVerifier, signInWithPhoneNumber } from "../lib/firebase";
+import { auth, ENABLE_FIREBASE_OTP, RecaptchaVerifier, signInWithPhoneNumber } from "../lib/firebase";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
 
@@ -29,7 +29,7 @@ export default function PopupSticky({ isOpen, setIsOpen }) {
     email: "",
     phone: "",
     interest: "3 BHK",
-    callTime: "Before 9 AM",
+    pincode: "",
     utm_source: "direct",
     utm_medium: "",
     utm_campaign: "",
@@ -111,17 +111,18 @@ export default function PopupSticky({ isOpen, setIsOpen }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!otp) return alert("Please enter OTP");
+    if (ENABLE_FIREBASE_OTP && !otp) return alert("Please enter OTP");
     setLoading(true);
 
     try {
-      await confirmationResult.confirm(otp);
+      if (ENABLE_FIREBASE_OTP) await confirmationResult.confirm(otp);
       await saveToDatabase(formData);
       await sendToWebhook(formData);
       setIsOpen(false);
       navigate("/Info/Thankyou");
     } catch (error) {
-      alert("Invalid OTP code.");
+      console.error("Submission Error:", error);
+      alert(ENABLE_FIREBASE_OTP ? "Invalid OTP code." : "Unable to submit your inquiry. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -131,7 +132,7 @@ export default function PopupSticky({ isOpen, setIsOpen }) {
 
   return (
     <>
-      <div id="recaptcha-popup-container"></div>
+      {ENABLE_FIREBASE_OTP && <div id="recaptcha-popup-container"></div>}
 
       <AnimatePresence mode="wait">
         {isOpen && (
@@ -193,17 +194,17 @@ export default function PopupSticky({ isOpen, setIsOpen }) {
 
                   <div className="relative">
                     <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
-                    <input placeholder="10-digit Phone" maxLength={10} disabled={isOtpSent} className={`${inputClass} pl-11 pr-24`} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
-                    {formData.phone.length >= 10 && !isOtpSent && (
+                    <input type="tel" inputMode="numeric" pattern="[0-9]{10}" placeholder="10-digit Phone" maxLength={10} required disabled={ENABLE_FIREBASE_OTP && isOtpSent} className={`${inputClass} pl-11`} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
+                    {ENABLE_FIREBASE_OTP && formData.phone.length >= 10 && !isOtpSent && (
                       <button type="button" onClick={handleSendOtp} className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#041a14] text-[#F2A71D] px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-black">
                         {loading ? "..." : "Verify"}
                       </button>
                     )}
-                    {isOtpSent && <CheckCircle2 className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" />}
+                    {ENABLE_FIREBASE_OTP && isOtpSent && <CheckCircle2 className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" />}
                   </div>
 
                   <AnimatePresence>
-                    {isOtpSent && (
+                    {ENABLE_FIREBASE_OTP && isOtpSent && (
                       <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} className="relative overflow-hidden">
                         <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#E97323]" />
                         <input placeholder="6-Digit OTP" required className={`${inputClass} pl-11 border-[#E97323]/30 bg-orange-50/30`} onChange={(e) => setOtp(e.target.value)} />
@@ -221,18 +222,12 @@ export default function PopupSticky({ isOpen, setIsOpen }) {
                       <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                     </div>
                     <div className="relative">
-                      <select className={`${inputClass} appearance-none cursor-pointer`} value={formData.callTime} onChange={(e) => setFormData({...formData, callTime: e.target.value})}>
-                        <option>Before 9 AM</option>
-                        <option>9 AM to 12 PM</option>
-                        <option>12 PM to 3 PM</option>
-                        <option>3 PM to 5 PM</option>
-                        <option>5 PM to 7 PM</option>
-                      </select>
-                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                      <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
+                      <input type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="Pincode" required className={`${inputClass} pl-11`} onChange={(e) => setFormData({...formData, pincode: e.target.value})} />
                     </div>
                   </div>
 
-                  <button type="submit" disabled={!isOtpSent || loading} className={`w-full py-4 md:py-5 rounded-2xl font-bold text-lg tracking-wide shadow-2xl transition-all flex items-center justify-center gap-3 ${!isOtpSent || loading ? "bg-gray-300 text-black cursor-not-allowed opacity-100" : "bg-[#E97323] text-white hover:bg-[#D64B27]"}`}>
+                  <button type="submit" disabled={loading} className={`w-full py-4 md:py-5 rounded-2xl font-bold text-lg tracking-wide shadow-2xl transition-all flex items-center justify-center gap-3 ${loading ? "bg-gray-300 text-black cursor-not-allowed opacity-100" : "bg-[#E97323] text-white hover:bg-[#D64B27]"}`}>
                     {loading ? "Processing..." : <>Confirm Inquiry <Send className="w-5 h-5" /></>}
                   </button>
 

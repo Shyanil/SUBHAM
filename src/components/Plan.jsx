@@ -18,26 +18,26 @@ const MASTER_PLAN = {
   id: 0,
   name: "MASTER PLAN",
   tag: "", 
-  src: "/Master Plan.jpg",
+  src: "/Master Plan.webp",
 };
 
 const PLANS = [
-  { id: 1, name: "BLOCK-A", tag: "UNIT-A", src: "/BLOCK-A.jpg" },
-  { id: 2, name: "BLOCK A", tag: "UNIT-B | TYPE 1", src: "/BLOCK A UNIT B TYPE 1.jpg" },
-  { id: 3, name: "BLOCK A ", tag: "UNIT-B | TYPE 2", src: "/BLOCK A UNIT 1 TYPE 2.jpg" },
-  { id: 4, name: "BLOCK A", tag: "UNIT-B | TYPE 3", src: "/BLOCK A TYPE 3.jpg" },
-  { id: 5, name: "BLOCK A", tag: "UNIT-B (DUPLEX) | LOWER FLOOR", src: "/BLOCK A 13TH FLOOR.jpg" },
-  { id: 6, name: "BLOCK A", tag: "UNIT-B (DUPLEX) | UPPER FLOOR", src: "/BLOCK A 14TH FLOOR.jpg" },
-  { id: 7, name: "BLOCK B ", tag: "UNIT-C", src: "/BLOCK B UNIT C.jpg" },
-  { id: 8, name: "BLOCK B ", tag: "UNIT-D | TYPE 1", src: "/BLOCK B UNIT D.jpg" },
-  { id: 9, name: "BLOCK B ", tag: "UNIT-D | TYPE 2", src: "/BLOCK B UNIT 2 TYPE 2.jpg" },
-  { id: 10, name: "BLOCK B", tag: "UNIT-E", src: "/BLOCK B UNIT E.jpg" },
-  { id: 11, name: "BLOCK B ", tag: "UNIT-F (DUPLEX) | LOWER FLOOR", src: "/BLOCK B UNIT F.jpg" },
-  { id: 12, name: "BLOCK B ", tag: "UNIT-F (DUPLEX) | UPPER FLOOR", src: "/BLOCK B UNIT F UPPER FLOOR.jpg" },
-  { id: 13, name: "BLOCK B ", tag: "UNIT-G (DUPLEX) | LOWER FLOOR", src: "/BLOCK B UNIT G.jpg" },
-  { id: 14, name: "BLOCK B ", tag: "UNIT-G (DUPLEX) | UPPER FLOOR", src: "/BLOCK B UNIT G UPPER FLOOR.jpg" },
-  { id: 15, name: "BLOCK B", tag: "UNIT-H (DUPLEX) | LOWER FLOOR", src: "/BLOCK B UNIT H LOWER FLOOR.jpg" },
-  { id: 16, name: "BLOCK B", tag: "UNIT-H (DUPLEX) | UPPER FLOOR", src: "/BLOCK H UPPER FLOOR.jpg" },
+  { id: 1, name: "BLOCK-A", tag: "UNIT-A", src: "/BLOCK-A.webp" },
+  { id: 2, name: "BLOCK A", tag: "UNIT-B | TYPE 1", src: "/BLOCK A UNIT B TYPE 1.webp" },
+  { id: 3, name: "BLOCK A ", tag: "UNIT-B | TYPE 2", src: "/BLOCK A UNIT 1 TYPE 2.webp" },
+  { id: 4, name: "BLOCK A", tag: "UNIT-B | TYPE 3", src: "/BLOCK A TYPE 3.webp" },
+  { id: 5, name: "BLOCK A", tag: "UNIT-B (DUPLEX) | LOWER FLOOR", src: "/BLOCK A 13TH FLOOR.webp" },
+  { id: 6, name: "BLOCK A", tag: "UNIT-B (DUPLEX) | UPPER FLOOR", src: "/BLOCK A 14TH FLOOR.webp" },
+  { id: 7, name: "BLOCK B ", tag: "UNIT-C", src: "/BLOCK B UNIT C.webp" },
+  { id: 8, name: "BLOCK B ", tag: "UNIT-D | TYPE 1", src: "/BLOCK B UNIT D.webp" },
+  { id: 9, name: "BLOCK B ", tag: "UNIT-D | TYPE 2", src: "/BLOCK B UNIT 2 TYPE 2.webp" },
+  { id: 10, name: "BLOCK B", tag: "UNIT-E", src: "/BLOCK B UNIT E.webp" },
+  { id: 11, name: "BLOCK B ", tag: "UNIT-F (DUPLEX) | LOWER FLOOR", src: "/BLOCK B UNIT F.webp" },
+  { id: 12, name: "BLOCK B ", tag: "UNIT-F (DUPLEX) | UPPER FLOOR", src: "/BLOCK B UNIT F UPPER FLOOR.webp" },
+  { id: 13, name: "BLOCK B ", tag: "UNIT-G (DUPLEX) | LOWER FLOOR", src: "/BLOCK B UNIT G.webp" },
+  { id: 14, name: "BLOCK B ", tag: "UNIT-G (DUPLEX) | UPPER FLOOR", src: "/BLOCK B UNIT G UPPER FLOOR.webp" },
+  { id: 15, name: "BLOCK B", tag: "UNIT-H (DUPLEX) | LOWER FLOOR", src: "/BLOCK B UNIT H LOWER FLOOR.webp" },
+  { id: 16, name: "BLOCK B", tag: "UNIT-H (DUPLEX) | UPPER FLOOR", src: "/BLOCK H UPPER FLOOR.webp" },
 ];
 
 function Modal({ plan, onClose }) {
@@ -238,7 +238,7 @@ export default function PlanningSection() {
             style={{ backgroundColor: colors.blackish }}
           >
             <img 
-              src="/why.jpg" 
+              src="/why.webp"
               alt="Subham Kishori Heights Architecture" 
               // FIXED: object-top prevents the building facade from being cut off at the top
               className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-1000 group-hover:scale-105 opacity-70"

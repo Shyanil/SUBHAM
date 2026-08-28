@@ -32,7 +32,7 @@ export default function Thankyou() {
       {/* 1. FULL SCREEN BACKGROUND IMAGE */}
       <div className="absolute inset-0 w-full h-full">
         <img 
-          src="/thankyou.jpg" 
+          src="/thankyou.webp"
           alt="Thank You Background" 
           className="w-full h-full object-cover"
         />
@@ -46,7 +46,7 @@ export default function Thankyou() {
       {/* --- LOGO PLACEMENT (Top Left) --- */}
       <Link to="/" className="absolute top-6 left-6 z-30 md:top-10 md:left-10 cursor-pointer hover:opacity-80 transition-opacity">
         <img 
-          src="/Logo.png" 
+          src="/Logo.webp"
           alt="Subham Group" 
           className="w-28 md:w-40 object-contain brightness-0 invert" 
         />
@@ -64,7 +64,7 @@ export default function Thankyou() {
         >
           <div className="absolute inset-0 bg-[#F2A71D] blur-[60px] opacity-20 rounded-full"></div>
           <img 
-            src="/profile_3.png" 
+            src="/profile_3.webp"
             alt="Team Member" 
             className="relative w-40 md:w-56 drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-10" 
           />

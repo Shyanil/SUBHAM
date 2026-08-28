@@ -1,6 +1,9 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
 
+// Keep the OTP implementation available while hiding it from all lead forms.
+export const ENABLE_FIREBASE_OTP = false;
+
 // Firebase config
 const firebaseConfig = {
   apiKey: "AIzaSyD-OEI-j5Y2JlU-uGu02P_mHadkzydroVM",

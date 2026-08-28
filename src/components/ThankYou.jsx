@@ -78,7 +78,7 @@ export default function AboutSubham() {
           >
             <div className="relative z-10 mb-12">
                <img 
-                 src="/logo4.png" 
+                 src="/logo4.webp"
                  alt="Subham Group" 
                  className="h-16 md:h-24 w-auto object-contain brightness-150" 
                />
@@ -204,7 +204,7 @@ Driven by passion, we create lasting value through time-bound projects and timel
         <div className="mt-20 flex flex-col items-center text-center">
           <motion.div {...fadeInUp} className="mb-12">
             <img 
-              src="/footer.png" 
+              src="/footer.webp"
               alt="Subham Group" 
               className="h-16 md:h-20 w-auto object-contain mx-auto mb-2" 
             />

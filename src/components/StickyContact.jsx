@@ -3,11 +3,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import { 
   Send, X, Phone, User, Sparkles, Lock, 
-  CheckCircle2, ChevronDown, Clock, Mail, Briefcase, MapPin 
+  CheckCircle2, ChevronDown, Mail, Briefcase, MapPin
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { auth, RecaptchaVerifier, signInWithPhoneNumber } from "../lib/firebase";
+import { auth, ENABLE_FIREBASE_OTP, RecaptchaVerifier, signInWithPhoneNumber } from "../lib/firebase";
 import { supabase } from "../lib/supabaseClient";
 
 const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => { 
@@ -26,7 +26,7 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
     phone: "",
     email: "",
     interest: "3 BHK",
-    callTime: "9 AM to 12 PM", 
+    pincode: "",
     utm_source: "direct",
     utm_medium: "",
     utm_campaign: "",
@@ -127,16 +127,17 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
 
   const handleVerify = async (e) => {
     e.preventDefault();
-    if (!otp) return alert("Enter OTP");
+    if (ENABLE_FIREBASE_OTP && !otp) return alert("Enter OTP");
     setLoading(true);
     try {
-      await confirmationResult.confirm(otp);
+      if (ENABLE_FIREBASE_OTP) await confirmationResult.confirm(otp);
       await saveToDatabase(formData);
       await sendToWebhook(formData);
       setSubmitted(true);
       setTimeout(() => navigate("/Info/Thankyou"), 1500);
     } catch (error) {
-      alert("Invalid OTP");
+      console.error("Submission Error:", error);
+      alert(ENABLE_FIREBASE_OTP ? "Invalid OTP" : "Unable to submit your inquiry. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -146,7 +147,7 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
 
   return (
     <>
-      <div id="recaptcha-sticky-container"></div>
+      {ENABLE_FIREBASE_OTP && <div id="recaptcha-sticky-container"></div>}
 
       {/* --- DESKTOP: MODERN FLOATING ISLAND --- */}
       <AnimatePresence>
@@ -173,7 +174,7 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
                 <div className="h-10 px-4 rounded-full bg-white/5 border border-white/10 flex items-center w-32 focus-within:bg-white/10 transition-colors shrink-0">
                    <User className="w-3 h-3 text-gray-400 mr-2" />
                    <input 
-                     type="text" placeholder="Name" required disabled={isOtpSent}
+                     type="text" placeholder="Name" required disabled={ENABLE_FIREBASE_OTP && isOtpSent}
                      className={inputClass}
                      onChange={(e) => setFormData({...formData, name: e.target.value})}
                    />
@@ -182,11 +183,11 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
                 <div className="h-10 pl-4 pr-1 rounded-full bg-white/5 border border-white/10 flex items-center w-40 focus-within:bg-white/10 transition-colors relative shrink-0">
                    <Phone className="w-3 h-3 text-gray-400 mr-2" />
                    <input 
-                     type="tel" placeholder="Phone" required disabled={isOtpSent}
+                     type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} placeholder="Phone" required disabled={ENABLE_FIREBASE_OTP && isOtpSent}
                      className={inputClass}
                      onChange={(e) => setFormData({...formData, phone: e.target.value})}
                    />
-                   {!isOtpSent && formData.phone.length >= 10 && (
+                   {ENABLE_FIREBASE_OTP && !isOtpSent && formData.phone.length >= 10 && (
                      <motion.button
                        initial={{ scale: 0 }} animate={{ scale: 1 }}
                        type="button" onClick={handleSendOtp}
@@ -200,7 +201,7 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
                 <div className="h-10 px-4 rounded-full bg-white/5 border border-white/10 flex items-center w-40 focus-within:bg-white/10 transition-colors shrink-0">
                    <Mail className="w-3 h-3 text-gray-400 mr-2" />
                    <input 
-                     type="email" placeholder="Email" required disabled={isOtpSent}
+                     type="email" placeholder="Email" required disabled={ENABLE_FIREBASE_OTP && isOtpSent}
                      className={inputClass}
                      onChange={(e) => setFormData({...formData, email: e.target.value})}
                    />
@@ -218,20 +219,17 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
                    <ChevronDown className="w-3 h-3 text-gray-400 ml-1" />
                 </div>
 
-                <div className="h-10 px-4 rounded-full bg-white/5 border border-white/10 flex items-center w-28 cursor-pointer hover:bg-white/10 shrink-0">
-                   <select 
-                     className={`${inputClass} bg-transparent cursor-pointer appearance-none text-white`}
-                     onChange={(e) => setFormData({...formData, callTime: e.target.value})}
-                   >
-                     <option className="text-black">Morning</option>
-                     <option className="text-black">Afternoon</option>
-                     <option className="text-black">Evening</option>
-                   </select>
-                   <Clock className="w-3 h-3 text-gray-400 ml-1" />
+                <div className="h-10 px-4 rounded-full bg-white/5 border border-white/10 flex items-center w-28 focus-within:bg-white/10 shrink-0">
+                   <MapPin className="w-3 h-3 text-gray-400 mr-2" />
+                   <input
+                     type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="Pincode" required
+                     className={inputClass}
+                     onChange={(e) => setFormData({...formData, pincode: e.target.value})}
+                   />
                 </div>
 
                 <AnimatePresence>
-                  {isOtpSent && (
+                  {ENABLE_FIREBASE_OTP && isOtpSent && (
                     <motion.div 
                       initial={{ width: 0, opacity: 0 }} 
                       animate={{ width: "90px", opacity: 1 }} 
@@ -250,7 +248,7 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
                 </AnimatePresence>
 
                 <button 
-                  type="submit" disabled={!isOtpSent || loading}
+                  type="submit" disabled={loading}
                  className="h-10 px-6 rounded-full bg-[#F36F21] hover:bg-[#D84315] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all disabled:bg-gray-300 disabled:text-black disabled:opacity-100 disabled:cursor-not-allowed shadow-[0_4px_14px_rgba(243,111,33,0.4)] shrink-0"
                 >
                   {loading ? "..." : <>Confirm <Send className="w-3 h-3" /></>}
@@ -309,14 +307,14 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
 
                    <div className="relative">
                       <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <input type="tel" placeholder="Phone Number" required disabled={isOtpSent} className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-11 pr-24 py-3.5 text-sm outline-none focus:border-[#F36F21]" onChange={(e) => setFormData({...formData, phone: e.target.value})} />
-                      {!isOtpSent && formData.phone.length >= 10 && (
+                      <input type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} placeholder="Phone Number" required disabled={ENABLE_FIREBASE_OTP && isOtpSent} className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-11 py-3.5 text-sm outline-none focus:border-[#F36F21]" onChange={(e) => setFormData({...formData, phone: e.target.value})} />
+                      {ENABLE_FIREBASE_OTP && !isOtpSent && formData.phone.length >= 10 && (
                         <button type="button" onClick={handleSendOtp} className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#041a14] text-white text-[10px] font-bold px-3 py-1.5 rounded-lg">OTP</button>
                       )}
                    </div>
 
                    <AnimatePresence>
-                      {isOtpSent && (
+                      {ENABLE_FIREBASE_OTP && isOtpSent && (
                         <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} className="overflow-hidden">
                            <div className="relative">
                              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#F36F21]" />
@@ -336,18 +334,12 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
                         <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       </div>
                       <div className="relative">
-                        <select className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-sm outline-none appearance-none" onChange={(e) => setFormData({...formData, callTime: e.target.value})}>
-                          <option>Before 9 AM</option>
-                          <option>9 AM to 12 PM</option>
-                          <option>12 PM to 3 PM</option>
-                          <option>3 PM to 5 PM</option>
-                          <option>5 PM to 7 PM</option>
-                        </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <input type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="Pincode" required className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-11 pr-4 py-3.5 text-sm outline-none focus:border-[#F36F21]" onChange={(e) => setFormData({...formData, pincode: e.target.value})} />
                       </div>
                    </div>
 
-                   <button type="submit" disabled={!isOtpSent || loading} className="w-full py-4 rounded-xl bg-[#F36F21] text-white font-bold uppercase tracking-wide shadow-lg disabled:opacity-50">{loading ? "Verifying..." : "Confirm Request"}</button>
+                   <button type="submit" disabled={loading} className="w-full py-4 rounded-xl bg-[#F36F21] text-white font-bold uppercase tracking-wide shadow-lg disabled:opacity-50">{loading ? "Submitting..." : "Confirm Request"}</button>
                  </form>
               </div>
             </motion.div>

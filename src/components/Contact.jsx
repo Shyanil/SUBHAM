@@ -11,7 +11,7 @@ import {
   Home, Clock, ChevronDown, User, Mail
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { auth, RecaptchaVerifier, signInWithPhoneNumber } from "../lib/firebase";
+import { auth, ENABLE_FIREBASE_OTP, RecaptchaVerifier, signInWithPhoneNumber } from "../lib/firebase";
 import { supabase } from "../lib/supabaseClient";
 
 export default function Contact() {
@@ -35,7 +35,7 @@ export default function Contact() {
     email: "",
     phone: "",
     interest: "3 BHK", 
-    callTime: "9 AM to 12 PM",
+    pincode: "",
     utm_source: "",
     utm_medium: "",
     utm_campaign: "",
@@ -123,13 +123,13 @@ export default function Contact() {
   const handleFinalSubmit = async (e) => {
     e.preventDefault();
 
-    if (!isOtpSent) return alert("Please verify phone first");
-    if (!otp || otp.length < 6) return alert("Please enter the 6-digit OTP");
+    if (ENABLE_FIREBASE_OTP && !isOtpSent) return alert("Please verify phone first");
+    if (ENABLE_FIREBASE_OTP && (!otp || otp.length < 6)) return alert("Please enter the 6-digit OTP");
 
     setLoading(true);
 
     try {
-      await confirmationResult.confirm(otp);
+      if (ENABLE_FIREBASE_OTP) await confirmationResult.confirm(otp);
       await saveToDatabase(formData);
       
       const payload = new URLSearchParams();
@@ -153,7 +153,7 @@ export default function Contact() {
 
     } catch (error) {
       console.error("Submission Error:", error);
-      alert("Invalid OTP or session expired. Please try again.");
+      alert(ENABLE_FIREBASE_OTP ? "Invalid OTP or session expired. Please try again." : "Unable to submit your inquiry. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -163,7 +163,7 @@ export default function Contact() {
 
   return (
     <section id="contact" className="relative w-full bg-[#fafaf8] py-24 lg:py-40 overflow-hidden font-sans text-[#041a14]">
-      <div id="recaptcha-container"></div>
+      {ENABLE_FIREBASE_OTP && <div id="recaptcha-container"></div>}
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         <div className="flex flex-col lg:flex-row items-stretch bg-white rounded-[3rem] shadow-2xl overflow-hidden border border-[#041a14]/5">
@@ -248,11 +248,11 @@ export default function Contact() {
                   <div className="relative">
                     <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
                     <input 
-                      type="tel" required placeholder="10-digit mobile" disabled={isOtpSent}
-                      className={`${inputStyle} pl-11 pr-28`} 
+                      type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} required placeholder="10-digit mobile" disabled={ENABLE_FIREBASE_OTP && isOtpSent}
+                      className={`${inputStyle} pl-11`}
                       onChange={(e) => setFormData({...formData, phone: e.target.value})}
                     />
-                    {formData.phone.length >= 10 && !isOtpSent && (
+                    {ENABLE_FIREBASE_OTP && formData.phone.length >= 10 && !isOtpSent && (
                       <button 
                         type="button" onClick={handleSendOtp} disabled={loading}
                         className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#041a14] text-[#F2A71D] px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wide"
@@ -260,12 +260,12 @@ export default function Contact() {
                         {loading ? "..." : "Get OTP"}
                       </button>
                     )}
-                    {isOtpSent && <div className="absolute right-4 top-1/2 -translate-y-1/2 text-green-600"><CheckCircle2 className="w-5 h-5" /></div>}
+                    {ENABLE_FIREBASE_OTP && isOtpSent && <div className="absolute right-4 top-1/2 -translate-y-1/2 text-green-600"><CheckCircle2 className="w-5 h-5" /></div>}
                   </div>
                 </div>
 
                 <AnimatePresence>
-                  {isOtpSent && (
+                  {ENABLE_FIREBASE_OTP && isOtpSent && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} className="overflow-hidden">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5 block ml-1">Verification Code</label>
                       <div className="relative">
@@ -289,23 +289,19 @@ export default function Contact() {
                     </select>
                   </div>
                   <div className="relative">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5 block ml-1">Best Time to Call</label>
-                    <select className={`${inputStyle} appearance-none cursor-pointer`} value={formData.callTime} onChange={(e) => setFormData({...formData, callTime: e.target.value})}>
-                        <option>Before 9 AM</option>
-                        <option>9 AM to 12 PM</option>
-                        <option>12 PM to 3 PM</option>
-                        <option>3 PM to 5 PM</option>
-                        <option>5 PM to 7 PM</option>
-                    </select>
-                    <ChevronDown className="absolute right-4 top-[70%] -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5 block ml-1">Pincode</label>
+                    <div className="relative">
+                      <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
+                      <input type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required placeholder="6-digit pincode" className={`${inputStyle} pl-11`} onChange={(e) => setFormData({...formData, pincode: e.target.value})} />
+                    </div>
                   </div>
                 </div>
 
                 <button 
                   type="submit"
-                  disabled={!isOtpSent || loading}
+                  disabled={loading}
                   className={`w-full py-5 rounded-xl font-bold text-lg tracking-wide shadow-lg transition-all flex items-center justify-center gap-2 ${
-                    !isOtpSent || loading
+                    loading
                     ? "bg-gray-300 text-black cursor-not-allowed opacity-100"
                     : "bg-[#E97323] text-white hover:bg-[#d64b27] hover:-translate-y-1"
                   }`}

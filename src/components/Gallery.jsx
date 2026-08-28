@@ -16,16 +16,16 @@ export default function Gallery() {
   };
 
   const galleryImages = [
-    { title: "Bird Night Eye View",  src: "/night.jpeg" },
-    { title: "Gate View", src: "/gate.jpg" },
+    { title: "Bird Night Eye View",  src: "/night.webp" },
+    { title: "Gate View", src: "/gate.webp" },
     { title: "Balcony View", src: "https://subhamgroup.com/img/subham-kishori-glry2.jpg" },
     { title: "Kid's Play Area",  src: "https://subhamgroup.com/img/subham-kishori-glry3.jpg" },
     { title: "Lawn",  src: "https://subhamgroup.com/img/subham-kishori-glry4.jpg" },
     { title: "Swimming Pool",  src: "https://subhamgroup.com/img/subham-kishori-glry5.jpg" },
     { title: "Community Hall",  src: "https://subhamgroup.com/img/subham-kishori-glry6.jpg" },
-    { title: "Gymnasium",  src: "/subham-kishori-glry7.jpg" },
+    { title: "Gymnasium",  src: "/subham-kishori-glry7.webp" },
     { title: "Indoor Games Room",  src: "https://subhamgroup.com/img/subham-kishori-glry8.jpg" },
-    { title: "Lift Lobby", src: "/subham-kishori-glry9 (1).jpg" }
+    { title: "Lift Lobby", src: "/subham-kishori-glry9 (1).webp" }
     
     
   ];

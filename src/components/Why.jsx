@@ -60,7 +60,7 @@ const ActiveLivingShowcase = () => {
             style={
               item.title === "For Children"
               ? {
-                  backgroundImage: "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/children.jpg')",
+                  backgroundImage: "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/children.webp')",
                   backgroundSize: "cover",
                   backgroundPosition: "center"
                 }

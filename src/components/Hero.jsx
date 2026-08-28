@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { ChevronDown, Star, X, Sparkles, User, Mail, Phone as PhoneIcon, Lock, CheckCircle2, Send, Briefcase, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { auth, RecaptchaVerifier, signInWithPhoneNumber } from "../lib/firebase";
+import { auth, ENABLE_FIREBASE_OTP, RecaptchaVerifier, signInWithPhoneNumber } from "../lib/firebase";
 
 // --- INTERNAL CONTACT MODAL COMPONENT ---
 function ContactModal({ onClose }) {
@@ -21,7 +21,7 @@ function ContactModal({ onClose }) {
   };
 
   const [formData, setFormData] = useState({
-    name: "", email: "", phone: "", profession: "", pincode: "", interest: "3 BHK", callTime: "9 AM to 12 PM", utm_source: "direct",
+    name: "", email: "", phone: "", profession: "", pincode: "", interest: "3 BHK", utm_source: "direct",
   });
 
   const setupRecaptcha = () => {
@@ -47,17 +47,20 @@ function ContactModal({ onClose }) {
 
   const handleFinalSubmit = async (e) => {
     e.preventDefault();
-    if (!isOtpSent) return handleSendOtp();
+    if (ENABLE_FIREBASE_OTP && !isOtpSent) return handleSendOtp();
     setLoading(true);
     try {
-      await confirmationResult.confirm(otp);
+      if (ENABLE_FIREBASE_OTP) await confirmationResult.confirm(otp);
       const payload = new URLSearchParams(formData);
       await fetch("https://connect.pabbly.com/workflow/sendwebhookdata/IjU3NjcwNTZjMDYzMTA0MzA1MjZkNTUzMjUxMzMi_pc", {
         method: "POST", mode: "no-cors", body: payload.toString(),
       });
       setSubmitted(true);
       setTimeout(() => navigate("/Info/Thankyou"), 1500);
-    } catch (error) { alert("Invalid OTP."); } finally { setLoading(false); }
+    } catch (error) {
+      console.error("Submission Error:", error);
+      alert(ENABLE_FIREBASE_OTP ? "Invalid OTP." : "Unable to submit your inquiry. Please try again.");
+    } finally { setLoading(false); }
   };
 
   const inputStyle = "w-full bg-white border border-gray-100 rounded-xl px-9 md:px-10 py-2.5 md:py-3 outline-none focus:ring-2 focus:ring-[#F2A71D]/10 transition-all placeholder:text-gray-400 text-gray-700 shadow-sm text-xs md:text-sm";
@@ -65,7 +68,7 @@ function ContactModal({ onClose }) {
 
   return (
     <div className="relative w-full max-w-[92vw] md:max-w-lg bg-white rounded-[2rem] shadow-2xl overflow-hidden font-sans border border-gray-100 mx-auto">
-      <div id="recaptcha-container"></div>
+      {ENABLE_FIREBASE_OTP && <div id="recaptcha-container"></div>}
       <div className="p-5 md:p-6 pb-10 text-white relative" style={{ backgroundColor: colors.blackish }}>
         <div className="flex justify-between items-start mb-2">
           <div className="flex items-center gap-2 text-[7px] md:text-[8px] font-black uppercase tracking-[0.3em]" style={{ color: colors.brightOrange }}>
@@ -103,13 +106,13 @@ function ContactModal({ onClose }) {
               </div> */}
               <div className="relative">
                 <PhoneIcon className={iconStyle} />
-                <input type="tel" placeholder="10-digit Phone" required className={inputStyle} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
-                {formData.phone.length >= 10 && !isOtpSent && (
+                <input type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} placeholder="10-digit Phone" required className={inputStyle} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
+                {ENABLE_FIREBASE_OTP && formData.phone.length >= 10 && !isOtpSent && (
                   <button type="button" onClick={handleSendOtp} className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-bold text-[#F2A71D] bg-[#0b1c14] px-2.5 py-1.5 rounded-lg hover:bg-black transition-all">Verify</button>
                 )}
               </div>
               <AnimatePresence>
-                {isOtpSent && (
+                {ENABLE_FIREBASE_OTP && isOtpSent && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} className="relative overflow-hidden">
                     <Lock className={iconStyle} />
                     <input type="text" placeholder="Enter OTP" required className={inputStyle} onChange={(e) => setOtp(e.target.value)} />
@@ -126,18 +129,12 @@ function ContactModal({ onClose }) {
                   <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
                 </div>
                 <div className="relative">
-                  <select className={`${inputStyle} appearance-none cursor-pointer`} onChange={(e) => setFormData({...formData, callTime: e.target.value})}>
-                    <option>Before 9 AM</option>
-                    <option>9 AM to 12 PM</option>
-                    <option>12 PM to 3 PM</option>
-                    <option>3 PM to 5 PM</option>
-                    <option>5 PM to 7 PM</option>
-                  </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
+                  <MapPin className={iconStyle} />
+                  <input type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="Pincode" required className={inputStyle} onChange={(e) => setFormData({...formData, pincode: e.target.value})} />
                 </div>
               </div>
-              <button type="submit" disabled={loading} className={`w-full py-3 rounded-xl font-bold text-sm md:text-base flex items-center justify-center gap-2 transition-all ${isOtpSent ? "bg-[#0b1c14] text-white hover:bg-black hover:-translate-y-0.5" : "bg-gray-200 text-black cursor-not-allowed opacity-100"}`}>
-                {loading ? "..." : isOtpSent ? "Confirm Inquiry" : "Send Verification"} <Send className="w-3.5 h-3.5" />
+              <button type="submit" disabled={loading} className={`w-full py-3 rounded-xl font-bold text-sm md:text-base flex items-center justify-center gap-2 transition-all ${!loading && (!ENABLE_FIREBASE_OTP || isOtpSent) ? "bg-[#0b1c14] text-white hover:bg-black hover:-translate-y-0.5" : "bg-gray-200 text-black cursor-not-allowed opacity-100"}`}>
+                {loading ? "..." : "Confirm Inquiry"} <Send className="w-3.5 h-3.5" />
               </button>
               <div className="flex items-center justify-center gap-1.5 text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-2">
                 <CheckCircle2 className="w-3 h-3 text-green-500" /> Secure Rera Verified
@@ -182,15 +179,6 @@ export default function HeroSection() {
     };
   }, [hasShown]);
 
-  const scrollToAbout = () => {
-    const element = document.getElementById("about");
-    if (element) {
-      const yOffset = -100;
-      const y = element.getBoundingClientRect().top + window.scrollY + yOffset;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
-  };
-
   const colors = {
     blackish: "#041a14",      
     vibrantOrange: "#F36F21", 
@@ -207,19 +195,27 @@ export default function HeroSection() {
           
           <motion.div 
             initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }}
-            className="rounded-[3rem] p-12 md:p-16 lg:p-20 flex flex-col justify-center items-center text-center relative overflow-hidden"
+            className="rounded-[2rem] sm:rounded-[3rem] p-7 sm:p-10 md:p-16 lg:p-20 flex flex-col justify-center items-center text-center relative overflow-hidden"
             style={{ backgroundColor: colors.blackish }}
           >
             <div className="absolute top-0 right-0 w-64 h-64 bg-[#F36F21]/10 rounded-full -mr-20 -mt-20 blur-3xl" />
-            <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl leading-[1.1] tracking-tighter relative z-10 text-white">
-              Experience The  <br />New Way Of <span className="italic font-light" style={{ color: colors.vibrantOrange }}>Active</span> Living
+            <h1 className="font-serif text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl leading-[1.08] tracking-[-0.04em] relative z-10 text-white max-w-full">
+              <span className="block">Experience The</span>
+              <span className="block">
+                New Way Of <br className="sm:hidden" />
+                <span className="italic font-light" style={{ color: colors.vibrantOrange }}>Active</span> Living
+              </span>
             </h1>
             <p className="mt-8 text-white/60 text-lg max-w-md font-medium leading-relaxed relative z-10">
-              Discover Subham Kishori Heights—Dibrugarh’s first "Active Lifestyle" landmark designed for 65 exclusive families.
+              Discover Subham Kishori Heights, Dibrugarh’s first "Active Lifestyle" landmark designed for 65 exclusive families.
             </p>
+            <div className="mt-5 relative z-10 inline-flex items-center gap-2 rounded-full border border-[#F36F21]/30 bg-[#F36F21]/10 px-5 py-2.5 text-[#F4B400] shadow-[0_8px_24px_rgba(243,111,33,0.08)]">
+              <MapPin className="h-4 w-4" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em]">Seujpur, Dibrugarh</span>
+            </div>
             <div className="mt-12 flex flex-col items-center gap-6 relative z-10">
-              <button onClick={scrollToAbout} className="flex items-center gap-2 px-10 py-4 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 shadow-2xl text-white group" style={{ backgroundColor: colors.deepOrange }}>
-                Discover the Ascent <ChevronDown className="w-4 h-4 transition-transform group-hover:translate-y-1" />
+              <button onClick={() => setIsPopupOpen(true)} className="flex items-center gap-2 px-10 py-4 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 shadow-2xl text-white group" style={{ backgroundColor: colors.deepOrange }}>
+                Download Brochure <ChevronDown className="w-4 h-4 transition-transform group-hover:translate-y-1" />
               </button>
             </div>
           </motion.div>
@@ -228,7 +224,7 @@ export default function HeroSection() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.2 }}
             className="relative w-full h-full min-h-[300px] sm:min-h-[350px] rounded-[3rem] overflow-hidden group shadow-sm"
           >
-            <img src="/night.jpeg" alt="Subham Kishori Heights" className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            <img src="/night.webp" alt="Subham Kishori Heights" className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
             <div className="absolute inset-0 bg-black/10" />
             
             {/* UPDATED PREMIUM BADGE - Adjusted mobile positioning (bottom-2) */}
@@ -238,10 +234,9 @@ export default function HeroSection() {
               className="absolute bottom-2 right-4 md:bottom-10 md:right-10 
                 backdrop-blur-xl border border-white/20
                 flex flex-col items-center justify-center text-center
+                h-[115px] w-[115px] md:h-[130px] md:w-[130px]
                 -rotate-12 transition-all duration-300 hover:scale-110 hover:rotate-0 z-20 overflow-hidden" 
               style={{ 
-                height: "100px",
-                width: "100px",
                 borderRadius: "35% 65% 68% 32% / 41% 33% 67% 59%",
                 background: `linear-gradient(135deg, ${colors.deepOrange}ee, ${colors.vibrantOrange}dd)`,
                 boxShadow: "0 10px 30px -5px rgba(216, 67, 21, 0.4)",
@@ -249,11 +244,11 @@ export default function HeroSection() {
             >
               <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent pointer-events-none" />
               <div className="relative z-10 flex flex-col items-center leading-none text-white">
-                <Star className="w-3 h-3 mb-1 fill-white animate-pulse" />
-                <span className="block text-[9px] md:text-[10px] uppercase font-black tracking-widest opacity-80 mb-1">Starting at</span>
+                <Star className="w-4 h-4 mb-1 fill-white animate-pulse" />
+                <span className="block text-[10px] md:text-[11px] uppercase font-black tracking-widest opacity-80 mb-1">Starting at</span>
                 <div className="flex items-baseline">
-                  <span className="text-xl md:text-2xl font-serif font-bold tracking-tighter">90</span>
-                  <span className="text-[10px] md:text-[12px] font-bold ml-0.5">LAC</span>
+                  <span className="text-2xl md:text-3xl font-serif font-bold tracking-tighter">90</span>
+                  <span className="text-[11px] md:text-[13px] font-bold ml-0.5">LAC</span>
                 </div>
                 <div className="w-6 h-0.5 bg-white/40 mt-1 rounded-full" />
               </div>
