@@ -27,7 +27,6 @@ export default function App() {
   
   // Modal States
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const [hideSticky, setHideSticky] = useState(false);
   const [pastHero, setPastHero] = useState(false);
@@ -45,7 +44,7 @@ export default function App() {
         setPastHero(heroRect.bottom <= 0);
       }
 
-      // 2. Check Walkthrough visibility for StickyContact
+      // 2. Hide the shared CTA while the walkthrough is in view
       if (!walkthroughRef.current) return;
       const rect = walkthroughRef.current.getBoundingClientRect();
       if (rect.top <= 0 && rect.bottom >= 0) {
@@ -62,11 +61,7 @@ export default function App() {
   }, []);
 
   const handleContactTrigger = () => {
-    if (window.innerWidth < 1024) {
-      setIsMobileOpen(true);
-    } else {
-      setIsPopupOpen(true);
-    }
+    setIsPopupOpen(true);
   };
 
   return (
@@ -113,17 +108,16 @@ export default function App() {
                     setIsOpen={setIsPopupOpen} 
                   />
 
-                  {/* ✅ Pass the hideSticky prop */}
+                  {/* Desktop Floating Sticky Contact Bar when scrolling down */}
                   <StickyContact 
-                    isOpen={isMobileOpen} 
-                    setIsOpen={setIsMobileOpen} 
                     hideSticky={hideSticky}
                   />
 
+                  {/* ✅ Pass the hideSticky prop */}
                   {/* ✅ PREMIUM MOBILE STICKY CTA */}
                   <MobileStickyCTA 
                     onClick={handleContactTrigger} 
-                    isVisible={!isMobileOpen && !hideSticky && pastHero} 
+                    isVisible={!isPopupOpen && !hideSticky && pastHero}
                   />
                 </div>
               }

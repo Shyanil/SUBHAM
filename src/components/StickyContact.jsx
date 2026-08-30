@@ -34,19 +34,14 @@ const StickyContact = ({ isOpen, setIsOpen, hideSticky }) => {
     utm_content: ""
   });
 
- useEffect(() => {
-    const section = document.getElementById("highlights");
-    if (!section) return;
-
+  useEffect(() => {
     const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const sectionTop = section.offsetTop;
-
-      // Show if we have reached the section, stay visible for everything below it
-      if (scrollY >= sectionTop - 200) {
-        setIsVisible(true);
+      const hero = document.getElementById("hero");
+      if (hero) {
+        const heroRect = hero.getBoundingClientRect();
+        setIsVisible(heroRect.bottom <= 100);
       } else {
-        setIsVisible(false);
+        setIsVisible(window.scrollY > 300);
       }
     };
 
