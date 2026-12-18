@@ -204,9 +204,9 @@ Driven by passion, we create lasting value through time-bound projects and timel
         <div className="mt-20 flex flex-col items-center text-center">
           <motion.div {...fadeInUp} className="mb-12">
             <img 
-              src="/footer.webp"
+              src="/subham-group-transparent.webp"
               alt="Subham Group" 
-              className="h-16 md:h-20 w-auto object-contain mx-auto mb-2" 
+              className="h-24 md:h-28 w-auto object-contain mx-auto mb-2" 
             />
             <p className="text-[9px] font-black uppercase tracking-[0.5em] opacity-40">Building Lifestyles</p>
           </motion.div>
